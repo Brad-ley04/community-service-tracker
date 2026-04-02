@@ -1,0 +1,24 @@
+<!-- Technical Details Section (Expandable for Robert) -->
+<div style="margin-bottom: 1.5rem;">
+    <button type="button" onclick="toggleTechnical()" style="background: #ecf0f1; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">
+        🔧 Add Technical Details (Optional)
+    </button>
+    <div id="technical-section" style="display: none; margin-top: 1rem;">
+        <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Measurements (e.g., size, depth)</label>
+        <input type="text" name="measurements" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;" placeholder="e.g., 40cm wide, 15cm deep">
+        
+        <label style="display: block; margin-bottom: 0.5rem; margin-top: 1rem; font-weight: bold;">Technical Notes</label>
+        <textarea name="technical_notes" rows="3" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;" placeholder="For engineers: describe what you observed..."></textarea>
+    </div>
+</div>
+
+<script>
+    function toggleTechnical() {
+        var section = document.getElementById('technical-section');
+        if (section.style.display === 'none') {
+            section.style.display = 'block';
+        } else {
+            section.style.display = 'none';
+        }
+    }
+</script>

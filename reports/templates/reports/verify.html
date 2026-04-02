@@ -1,0 +1,44 @@
+{% extends 'reports/base.html' %}
+
+{% block title %}Verify Repair - Report #{{ report.id }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <h1>✓ Verify Repair</h1>
+    <p>Report #{{ report.id }}: {{ report.title }}</p>
+    <p>Location: {{ report.location }}</p>
+    
+    <div style="background: #ecf0f1; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+        <p><strong>Before Repair:</strong></p>
+        {% if report.photo %}
+            <img src="{{ report.photo.url }}" style="max-width: 100%; border-radius: 8px;">
+        {% endif %}
+    </div>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">How satisfied are you with the repair?</label>
+            <select name="rating" required style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                <option value="">Select rating</option>
+                <option value="5">⭐️⭐️⭐️⭐️⭐️ Excellent</option>
+                <option value="4">⭐️⭐️⭐️⭐️ Very Good</option>
+                <option value="3">⭐️⭐️⭐️ Good</option>
+                <option value="2">⭐️⭐️ Fair</option>
+                <option value="1">⭐️ Poor - Needs more work</option>
+            </select>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Upload After Repair Photo (Optional)</label>
+            <input type="file" name="verification_photo" accept="image/*">
+        </div>
+        
+        <button type="submit" style="background: #27ae60; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer;">
+            ✓ Confirm Repair
+        </button>
+        <a href="{% url 'dashboard' %}" style="margin-left: 1rem; color: #666;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

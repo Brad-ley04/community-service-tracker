@@ -1,0 +1,67 @@
+{% extends 'reports/base.html' %}
+
+{% block title %}Sign Up - Community Service Tracker{% endblock %}
+
+{% block content %}
+<div style="min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 2rem;">
+    <div style="max-width: 500px; width: 100%; background: white; border-radius: 24px; box-shadow: 0 20px 35px -10px rgba(0,0,0,0.1); overflow: hidden;">
+        
+        <!-- Header -->
+        <div style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); padding: 2rem; text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">🤝</div>
+            <h1 style="color: white; margin: 0;">Join the Community</h1>
+            <p style="color: rgba(255,255,255,0.9); margin: 0.5rem 0 0;">Help improve your neighborhood</p>
+        </div>
+        
+        <!-- Registration Form -->
+        <div style="padding: 2rem;">
+            <form method="post">
+                {% csrf_token %}
+                
+                <!-- Username -->
+                <div style="margin-bottom: 1.2rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Username</label>
+                    <input type="text" name="username" required 
+                           style="width: 100%; padding: 0.9rem; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1rem;">
+                    <small style="color: #666; font-size: 0.75rem;">Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.</small>
+                </div>
+                
+                <!-- Email -->
+                <div style="margin-bottom: 1.2rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Email</label>
+                    <input type="email" name="email" required 
+                           style="width: 100%; padding: 0.9rem; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1rem;">
+                </div>
+                
+                <!-- Password -->
+                <div style="margin-bottom: 1.2rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Password</label>
+                    <input type="password" name="password1" required 
+                           style="width: 100%; padding: 0.9rem; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1rem;">
+                    <small style="color: #666; font-size: 0.75rem;">At least 8 characters. Not entirely numeric.</small>
+                </div>
+                
+                <!-- Confirm Password -->
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">✓ Confirm Password</label>
+                    <input type="password" name="password2" required 
+                           style="width: 100%; padding: 0.9rem; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1rem;">
+                </div>
+                
+                <!-- Register Button -->
+                <button type="submit" style="width: 100%; padding: 0.9rem; background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer;">
+                    Create Account
+                </button>
+            </form>
+            
+            <!-- Login Link -->
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <p style="color: #666;">
+                    Already have an account?
+                    <a href="{% url 'login' %}" style="color: #3498db; text-decoration: none; font-weight: 600;">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

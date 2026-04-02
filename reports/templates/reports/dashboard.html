@@ -1,0 +1,265 @@
+{% extends 'reports/base.html' %}
+{% load static %}
+
+{% block title %}My Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #community-map {
+        height: 400px;
+        width: 100%;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+    }
+    .map-controls {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+    .map-controls button {
+        padding: 0.5rem 1rem;
+        background-color: #2c3e50;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+    .status-pending { background-color: #f39c12; color: white; }
+    .status-assigned { background-color: #3498db; color: white; }
+    .status-progress { background-color: #2ecc71; color: white; }
+    .status-resolved { background-color: #27ae60; color: white; }
+    .report-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+    .report-card:hover {
+        transform: translateY(-2px);
+    }
+    .collapsible-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-out;
+    }
+    .collapsible-content.expanded {
+        max-height: 500px;
+    }
+    .toggle-details {
+        background: none;
+        border: none;
+        color: #3498db;
+        cursor: pointer;
+        margin-top: 0.5rem;
+    }
+    .technical-section {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 0.75rem;
+        margin-top: 0.5rem;
+        display: none;
+    }
+    .technical-section.visible {
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div>
+    <!-- Welcome Section -->
+    <div style="margin-bottom: 2rem;">
+        <h1>Welcome, {{ user.username }}! 👋</h1>
+        <p style="color: #666;">Track your reported issues and see community impact</p>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1rem; border-radius: 12px; text-align: center; color: white;">
+            <div style="font-size: 2rem;">📋</div>
+            <div style="font-size: 1.8rem; font-weight: bold;">{{ total_reports }}</div>
+            <div>Total Reports</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); padding: 1rem; border-radius: 12px; text-align: center; color: white;">
+            <div style="font-size: 2rem;">⏳</div>
+            <div style="font-size: 1.8rem; font-weight: bold;">{{ pending_count }}</div>
+            <div>Pending</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); padding: 1rem; border-radius: 12px; text-align: center; color: white;">
+            <div style="font-size: 2rem;">🔄</div>
+            <div style="font-size: 1.8rem; font-weight: bold;">{{ in_progress_count }}</div>
+            <div>In Progress</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); padding: 1rem; border-radius: 12px; text-align: center; color: white;">
+            <div style="font-size: 2rem;">✅</div>
+            <div style="font-size: 1.8rem; font-weight: bold;">{{ resolved_count }}</div>
+            <div>Resolved</div>
+        </div>
+    </div>
+    
+    <!-- Community Impact Banner -->
+    <div style="background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%); color: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; text-align: center;">
+        <div style="font-size: 1.2rem;">🏆 Community Impact</div>
+        <div style="font-size: 2.5rem; font-weight: bold;">{{ resolved_count }}</div>
+        <div>issues resolved in your area</div>
+        <div style="font-size: 0.8rem; margin-top: 0.5rem;">Thanks to community members like you!</div>
+    </div>
+    
+    <!-- Interactive Map -->
+    <div style="margin-bottom: 2rem;">
+        <h2 style="margin-bottom: 1rem;">🗺️ Community Issue Map</h2>
+        <div id="community-map"></div>
+        <div class="map-controls">
+            <button onclick="zoomIn()">+ Zoom In</button>
+            <button onclick="zoomOut()">- Zoom Out</button>
+            <button onclick="resetMap()">📍 Reset View</button>
+        </div>
+        <p style="font-size: 0.8rem; color: #666; margin-top: 0.5rem;">
+            🔴 Red = Open Issues | 🟢 Green = Resolved Issues | Tap any pin for details
+        </p>
+    </div>
+    
+    <!-- My Reports List -->
+    <div>
+        <h2 style="margin-bottom: 1rem;">📋 My Reports</h2>
+        
+        {% if reports %}
+            <div>
+                {% for report in reports %}
+                    <div class="report-card" data-report-id="{{ report.id }}">
+                        <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap;">
+                            <div style="flex: 1;">
+                                <h3 style="margin-bottom: 0.5rem;">{{ report.title }}</h3>
+                                <p style="color: #666; margin-bottom: 0.25rem;">📍 {{ report.location }}</p>
+                                <p style="color: #888; font-size: 0.85rem;">Reported: {{ report.created_at|date:"F j, Y, g:i a" }}</p>
+                                <p style="margin-top: 0.5rem;">{{ report.description|truncatewords:20 }}</p>
+                                
+                                <!-- Technical Details Section (for Robert) -->
+                                {% if report.technical_notes %}
+                                <div class="technical-section" id="tech-{{ report.id }}">
+                                    <strong>🔧 Technical Details:</strong>
+                                    <p style="font-size: 0.9rem; margin-top: 0.25rem;">{{ report.technical_notes }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div style="text-align: right;">
+                                {% if report.status == 'pending' %}
+                                    <span class="status-badge status-pending">⏳ Pending</span>
+                                {% elif report.status == 'assigned' %}
+                                    <span class="status-badge status-assigned">📋 Assigned to {{ report.assigned_to|default:"Department" }}</span>
+                                {% elif report.status == 'in_progress' %}
+                                    <span class="status-badge status-progress">🔄 In Progress</span>
+                                {% elif report.status == 'resolved' %}
+                                    <span class="status-badge status-resolved">✅ Resolved</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Location History (if recurring) -->
+                        {% if report.location_history_count > 1 %}
+                        <div style="margin-top: 0.5rem; padding: 0.5rem; background: #fff3cd; border-radius: 8px;">
+                            <span>⚠️ This location has {{ report.location_history_count }} previous reports</span>
+                        </div>
+                        {% endif %}
+                        
+                        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                            <a href="{% url 'report_detail' report.id %}" style="color: #3498db; text-decoration: none;">View Details →</a>
+                            <button class="toggle-details" onclick="toggleCollapsible({{ report.id }})">Show Location History</button>
+                            {% if report.status == 'resolved' and not report.verified %}
+                            <a href="{% url 'verify_report' report.id %}" style="color: #27ae60; text-decoration: none;">✓ Verify Repair</a>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Collapsible Location History -->
+                        <div class="collapsible-content" id="history-{{ report.id }}">
+                            <div style="margin-top: 1rem; padding: 0.75rem; background: #f0f0f0; border-radius: 8px;">
+                                <strong>Location History:</strong>
+                                <ul style="margin-top: 0.5rem; margin-left: 1rem;">
+                                    {% for old_report in report.location_history %}
+                                    <li>Reported {{ old_report.created_at|date:"M j, Y" }}: {{ old_report.status }} - {{ old_report.title }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="background: white; padding: 3rem; text-align: center; border-radius: 12px;">
+                <p style="color: #666;">You haven't reported any issues yet.</p>
+                <a href="{% url 'report' %}" class="btn" style="margin-top: 1rem;">📝 Report Your First Issue</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    let map;
+    let markers = [];
+    
+    // Initialize map
+    function initMap() {
+        // Default center (South Africa)
+        map = L.map('community-map').setView([-26.195, 28.034], 12);
+        
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CartoDB',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+        
+        // Add markers for each report
+        {% for report in reports %}
+            {% if report.latitude and report.longitude %}
+                var markerColor = '{{ report.status }}' === 'resolved' ? 'green' : 'red';
+                var marker = L.marker([{{ report.latitude }}, {{ report.longitude }}], {
+                    icon: L.divIcon({
+                        className: 'custom-marker',
+                        html: markerColor === 'red' ? '🔴' : '🟢',
+                        iconSize: [25, 25]
+                    })
+                }).addTo(map);
+                marker.bindPopup(`
+                    <strong>{{ report.title }}</strong><br>
+                    Location: {{ report.location }}<br>
+                    Status: {{ report.status }}<br>
+                    <a href="/report/{{ report.id }}/">View Details</a>
+                `);
+                markers.push(marker);
+            {% endif %}
+        {% endfor %}
+    }
+    
+    function zoomIn() {
+        map.zoomIn();
+    }
+    
+    function zoomOut() {
+        map.zoomOut();
+    }
+    
+    function resetMap() {
+        map.setView([-26.195, 28.034], 12);
+    }
+    
+    function toggleCollapsible(reportId) {
+        var content = document.getElementById('history-' + reportId);
+        content.classList.toggle('expanded');
+        var btn = event.target;
+        btn.textContent = content.classList.contains('expanded') ? 'Hide Location History' : 'Show Location History';
+    }
+    
+    // Initialize map when page loads
+    document.addEventListener('DOMContentLoaded', initMap);
+</script>
+{% endblock %}

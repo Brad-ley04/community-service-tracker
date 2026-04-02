@@ -1,0 +1,43 @@
+{% extends 'reports/base.html' %}
+
+{% block title %}Report #{{ report.id }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <a href="{% url 'dashboard' %}" style="color: #3498db; text-decoration: none; display: inline-block; margin-bottom: 1rem;">← Back to Dashboard</a>
+    
+    <div style="background-color: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between;">
+            <h1>{{ report.title }}</h1>
+            {% if report.status == 'pending' %}
+                <span style="background-color: #f39c12; padding: 0.5rem 1rem; border-radius: 20px; color: white;">⏳ Pending</span>
+            {% elif report.status == 'resolved' %}
+                <span style="background-color: #27ae60; padding: 0.5rem 1rem; border-radius: 20px; color: white;">✅ Resolved</span>
+            {% else %}
+                <span style="background-color: #3498db; padding: 0.5rem 1rem; border-radius: 20px; color: white;">🔄 In Progress</span>
+            {% endif %}
+        </div>
+        
+        <p><strong>Report ID:</strong> #{{ report.id }}</p>
+        <p><strong>Location:</strong> {{ report.location }}</p>
+        <p><strong>Category:</strong> {{ report.get_category_display }}</p>
+        <p><strong>Reported:</strong> {{ report.created_at|date:"F j, Y, g:i a" }}</p>
+    </div>
+    
+    <div style="background-color: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem;">
+        <h3>Description</h3>
+        <p>{{ report.description }}</p>
+    </div>
+    
+    {% if report.photo %}
+    <div style="background-color: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem;">
+        <h3>Photo Evidence</h3>
+        <img src="{{ report.photo.url }}" alt="Report photo" style="max-width: 100%; border-radius: 8px;">
+    </div>
+    {% endif %}
+    
+    <div style="background-color: #ecf0f1; border-radius: 8px; padding: 1rem; text-align: center;">
+        <p>Similar issues in your area typically receive attention within 3-5 business days</p>
+    </div>
+</div>
+{% endblock %}
